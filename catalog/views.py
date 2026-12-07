@@ -1,10 +1,10 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.forms import UserCreationForm
-from .models import Product
+from .models import Product, OrderItem
 from .cart import Cart
 from django.contrib import messages
 from .forms import OrderCreateForm
-from .models import OrderItem
+
 def product_list(request):
     products = Product.objects.all()
     query = request.GET.get('q')
@@ -24,9 +24,7 @@ def product_list(request):
         products = products.order_by('-id')
 
     return render(request, 'catalog/index.html', {'products': products})
-   
-        
-    return render(request, 'catalog/index.html', {'products': products})
+
    
 def product_detail(request, pk): 
     product = get_object_or_404(Product, pk=pk)
