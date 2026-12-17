@@ -1,0 +1,30 @@
+{% extends 'catalog/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Siparişlerim</h2>
+    <hr>
+
+    {% for order in orders %}
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between">
+                <strong>Sipariş #{{ order.id }}</strong>
+                <span>Tarih: {{ order.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            <div class="card-body">
+                <ul>
+                    {% for item in order.items.all %}
+                        <li>
+                            {{ item.product.name }} — {{ item.quantity }} adet × {{ item.price }} TL
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p class="mb-0"><strong>Toplam Tutar: {{ order.get_total_cost }} TL</strong></p>
+            </div>
+        </div>
+    {% empty %}
+        <p>Henüz hiç sipariş vermediniz.</p>
+        <a href="{% url 'index' %}">Alışverişe Başla</a>
+    {% endfor %}
+</div>
+{% endblock %}

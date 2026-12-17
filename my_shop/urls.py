@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib.auth import views as auth_views
 from django.contrib import admin
 from django.urls import path
-from catalog.views import product_list, product_detail, register, cart_add, cart_summary, cart_delete, cart_update, cart_clear, order_create
+from catalog.views import product_list, product_detail, register, cart_add, cart_summary, cart_delete, cart_update, cart_clear, order_create, my_orders
 from django.conf import settings
 from django.conf.urls.static import static
 urlpatterns = [
@@ -33,6 +33,7 @@ urlpatterns = [
     path('cart/update/', cart_update, name='cart_update'),
     path('cart/clear/', cart_clear, name='cart_clear'),
     path('order/create/', order_create, name='order_create'),
+    path('my-orders/', my_orders, name='my_orders'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)    

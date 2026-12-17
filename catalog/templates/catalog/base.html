@@ -45,6 +45,7 @@
                                     Merhaba, {{ user.username }}
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
+                                    <a href="{% url 'my_orders' %}">Siparişlerim</a>
                                     <li>
                                         <form action="{% url 'logout' %}" method="post" class="px-3">
                                             {% csrf_token %}
