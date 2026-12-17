@@ -1,8 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib import messages
 from .models import Product, OrderItem
 from .cart import Cart
-from django.contrib import messages
 from .forms import OrderCreateForm
 
 def product_list(request):
@@ -22,10 +22,7 @@ def product_list(request):
         products = products.order_by('-id') 
     else:
         products = products.order_by('-id')
-
     return render(request, 'catalog/index.html', {'products': products})
-
-   
 def product_detail(request, pk): 
     product = get_object_or_404(Product, pk=pk)
     return render(request, 'catalog/detail.html', {'product': product})
@@ -73,14 +70,21 @@ def order_create(request):
     if request.method == 'POST':
         form = OrderCreateForm(request.POST)
         if form.is_valid():
+            for item in cart:
+                if item['quantity'] > item['product'].stock:
+                    messages.error(request, f"{item['product'].name} ürününün stoğu yetersiz.")
+                    return redirect('cart_summary')
             order = form.save()   
             for item in cart:
                 OrderItem.objects.create(
                     order=order,
                     product=item['product'],
                     price=item['price'],
-                    quantity=item['quantity']
+                    quantity=item['quantity'],
                 )
+            
+                item['product'].stock -= item['quantity']
+                item['product'].save()
             cart.clear() 
             return render(request, 'catalog/order_created.html', {'order': order})
     else:
@@ -93,21 +97,4 @@ def order_create(request):
         else:
             form = OrderCreateForm()
 
-    return render(request, 'catalog/order_create.html', {'form': form, 'cart': cart})
-
-    if request.method == 'POST':
-        form = OrderCreateForm(request.POST)
-        if form.is_valid():
-            order = form.save()   
-            for item in cart:
-                OrderItem.objects.create(
-                    order=order,
-                    product=item['product'],
-                    price=item['price'],
-                    quantity=item['quantity']
-                )
-            cart.clear() 
-            return render(request, 'catalog/order_created.html', {'order': order})
-    else:
-        form = OrderCreateForm()
     return render(request, 'catalog/order_create.html', {'form': form, 'cart': cart})
